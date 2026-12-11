@@ -8,9 +8,9 @@ A lightweight, offline-first hand gesture recognition and desktop automation con
 
 * **Real-Time Hand Landmark Tracking:** Uses Google MediaPipe `HandLandmarker` (Tasks API) at 640x480 resolution for low-latency CPU execution.
 * **Smoothed Cursor Control:** Maps index finger coordinates within an active bounding zone to screen dimensions with exponential smoothing to reduce jitter.
-* **Gesture Lock / Sleep Mode:** Toggles execution between `ACTIVE` and `LOCKED` states by holding the pinky finger extended for 2.5 seconds to prevent accidental triggers.
+* **Gesture Lock / Sleep Mode with Audio Feedback:** Toggles execution between `ACTIVE` and `LOCKED` states by holding the pinky finger extended for 1.2 seconds, paired with distinct system audio beeps to prevent accidental triggers.
 * **Touchless Media & Feed Navigation:** Supports vertical scrolling (YouTube Shorts, Instagram Reels, webpages), play/pause toggling, system mute/unmute, and horizontal timeline seeking.
-* **Instant Screen Capture:** Saves timestamped PNG screenshots locally to a `screenshots/` directory via a dedicated two-finger gesture.
+* **Instant Screen Capture:** Saves timestamped PNG screenshots locally to a `screenshots/` directory with audio confirmation via a dedicated two-finger gesture.
 * **Minimal Technical HUD:** Displays live status (`ACTIVE` or `LOCKED`), triggered action feedback, lock hold progress, and real-time FPS in a compact top overlay.
 
 ---
@@ -25,17 +25,17 @@ GestureFlow separates computer vision inference from operating system input disp
     [ hand_tracker.py ]       -> MediaPipe HandLandmarker inference & 21-point landmark state extraction
             |
             v
-    [ gesture_controller.py ] -> State machine, lock timer, cooldowns, cursor smoothing & PyAutoGUI actions
+    [ gesture_controller.py ] -> State machine, lock timer, audio feedback, cooldowns & PyAutoGUI actions
             |
             v
-    [ main.py ]               -> Frame capture loop, HUD rendering & lifecycle management
+    [ main.py ]               -> Frame capture loop, HUD rendering & global exit handling
 
 ### Repository Structure
 
     GestureFlow/
     ├── hand_tracker.py          # MediaPipe Tasks wrapper and finger state extraction
-    ├── gesture_controller.py    # Gesture mapping rules, cooldowns, and OS automation
-    ├── main.py                  # Application entrypoint and OpenCV HUD renderer
+    ├── gesture_controller.py    # Gesture mapping rules, audio feedback, cooldowns, and OS automation
+    ├── main.py                  # Application entrypoint, OpenCV HUD renderer, and global exit listener
     ├── requirements.txt         # Python package dependencies
     ├── .gitignore               # Ignored cache, environment, and local capture files
     └── hand_landmarker.task     # Pre-trained MediaPipe float16 hand landmark model
@@ -48,8 +48,8 @@ All gestures operate on single-hand detection (`num_hands=1`). Cooldown timers p
 
 | Hand Gesture | System Action | Trigger / Key Mapping | Cooldown |
 | :--- | :--- | :--- | :--- |
-| Pinky Finger Only (Hold 2.5s) | Lock / Unlock System | Toggles `ACTIVE` / `LOCKED` state | 2.5s hold |
-| Thumb + Pinky Extended | Quick Screenshot | Saves PNG to `screenshots/` | 2.0s |
+| Pinky Finger Only (Hold 1.2s) | Lock / Unlock System | Toggles `ACTIVE` / `LOCKED` state with audio beep | 1.2s hold |
+| Thumb + Pinky Extended | Quick Screenshot | Saves PNG to `screenshots/` with audio beep | 2.0s |
 | Index Finger Only | Move Cursor | Smoothed `pyautogui.moveTo()` | Continuous |
 | Index + Thumb Pinch | Left Click | `pyautogui.click()` (distance less than 30px) | 0.6s |
 | Index + Middle Fingers Up | Scroll Down / Next Reel | `Down` arrow key | 0.65s |
@@ -68,8 +68,8 @@ All gestures operate on single-hand detection (`num_hands=1`). Cooldown timers p
 * Integrated or USB webcam
 
 ### 1. Clone the Repository
-  git clone https://github.com/Yashika-19092007/GestureFlow.git
-    git
+
+    git clone https://github.com/Yashika-19092007/GestureFlow.git
     cd GestureFlow
 
 ### 2. Install Dependencies
@@ -92,7 +92,7 @@ Download the official `hand_landmarker.task` model file into the root project di
 
     python main.py
 
-Press `Q` or `ESC` while the camera window is focused to exit cleanly.
+Press `Ctrl + Shift + Q` globally from any window, press `Q` or `ESC` while the camera window is focused, or click the window close button (`X`) to exit cleanly.
 
 ---
 
